@@ -1,0 +1,29 @@
+{
+  "parent": "megabotany:spirit_portal",
+  "criteria": {
+    "code_triggered": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancement.megabotany:alchemist.desc"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "item": "megabotany:twilight_prism"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancement.megabotany:alchemist"
+    }
+  },
+  "requirements": [
+    [
+      "code_triggered"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

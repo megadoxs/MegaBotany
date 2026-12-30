@@ -1,5 +1,6 @@
 package io.github.megadoxs.megabotany.common.block.flower.functional;
 
+import io.github.megadoxs.megabotany.api.PurityHolder;
 import io.github.megadoxs.megabotany.api.block_entity.DimensionalFlowerWandBindable;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyFlowerBlocks;
 import net.minecraft.client.Minecraft;
@@ -24,7 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaAPI;
 import vazkii.botania.api.BotaniaAPIClient;
-import vazkii.botania.api.block.WandBindable;
 import vazkii.botania.api.block.WandHUD;
 import vazkii.botania.api.block_entity.RadiusDescriptor;
 import vazkii.botania.api.block_entity.SpecialFlowerBlockEntity;
@@ -34,7 +34,7 @@ import vazkii.botania.api.mana.ManaReceiver;
 import vazkii.botania.client.core.helper.RenderHelper;
 import vazkii.botania.common.block.BotaniaBlocks;
 
-public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements DimensionalFlowerWandBindable, ManaReceiver, KeyLocked {
+public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements DimensionalFlowerWandBindable, ManaReceiver, KeyLocked, PurityHolder { //TODO think about maybe allowing it to take mana from a pool like functional flowers and connecting it to a spreader like generating flower do instead of taking mana from mana blast
     private static final String TAG_FLOWER_BINDING = "flowerBinding";
     private static final String TAG_DIMENSION_ID = "dimensionId";
     private static final String TAG_VALID_BINDING = "validBinding";
@@ -57,6 +57,7 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
     protected boolean isValidFlowerBinding = false;
     protected boolean isValidStructure = false;
     private int mana;
+    private float purity;
     public int redstoneSignal = 0;
     private String inputKey = "";
     private String outputKey = "";
@@ -96,15 +97,15 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
             boolean newValid = haveValidStructure();
             if (oldValid && !newValid) {
                 ManalinkiumBlockEntity manalink = getBlockFlower();
-                this.mana = getMana() / 2;
+                this.mana = getCurrentMana() / 2;
                 setChanged();
                 sync();
-                manalink.mana = manalink.getMana() / 2;
+                manalink.mana = manalink.getCurrentMana() / 2;
                 manalink.setChanged();
                 manalink.sync();
             } else if (!oldValid && newValid) {
                 ManalinkiumBlockEntity manalink = getBlockFlower();
-                int mana = Math.min(manalink.getMana() + getMana(), getMaxMana());
+                int mana = Math.min(manalink.getCurrentMana() + getCurrentMana(), getMaxMana());
                 manalink.mana = mana;
                 manalink.setChanged();
                 manalink.sync();
@@ -141,18 +142,18 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
     }
 
     public void emptyManaIntoCollector() {
-        if (getMana() > 0)
+        if (getCurrentMana() > 0)
             for (Direction dir : Direction.values()) {
                 if (getLevel().getBlockEntity(getBlockPos().relative(dir)) instanceof ManaCollector manaCollector && !manaCollector.isFull()) {
-                    int mana = Math.min(getMana(), manaCollector.getMaxMana() - manaCollector.getCurrentMana());
+                    int mana = Math.min(getCurrentMana(), manaCollector.getMaxMana() - manaCollector.getCurrentMana());
                     manaCollector.receiveMana(mana);
                     if (isValidFlowerBinding && isValidStructure)
-                        addMana(-mana);
+                        receiveMana(-mana);
                     else {
                         this.mana -= mana;
                         setChanged();
+                        sync();
                     }
-                    sync();
                 }
             }
     }
@@ -188,19 +189,6 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
         this.mana = mana;
         setChanged();
         sync();
-    }
-
-    public int getMana() {
-        return mana;
-    }
-
-    public void addMana(int mana) {
-        if (!getLevel().isClientSide) {
-            this.mana = Mth.clamp(this.mana + mana, 0, getMaxMana());
-            setChanged();
-            sync();
-            getBlockFlower().syncMana(this.mana);
-        }
     }
 
     public int getMaxMana() {
@@ -248,7 +236,7 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
         return isValidFlowerBinding && isValidStructure;
     }
 
-    public @Nullable ManalinkiumBlockEntity findBindCandidateAt(BlockPos pos, String dimensionID) {
+    public @Nullable ManalinkiumBlockEntity findBindCandidateAt(BlockPos pos, String dimensionID) { //may cause issue if pos is not a be
         if (level == null || pos == null || dimensionID == null) {
             return null;
         }
@@ -279,13 +267,12 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
                 return true;
 
 
-            int mana = Math.min(manalink.getMana() + getMana(), getMaxMana());
-            manalink.mana = mana;
-            manalink.setChanged();
-            manalink.sync();
-            this.mana = mana;
-            setChanged();
-            sync();
+            int mana = Math.min(manalink.getCurrentMana() + getCurrentMana(), getMaxMana());
+            float purity = (manalink.purity * manalink.getCurrentMana() + this.purity * getCurrentMana()) / (getCurrentMana() + manalink.getCurrentMana());
+            manalink.purity = purity;
+            manalink.syncMana(mana);
+            this.purity = purity;
+            syncMana(mana);
 
             return true;
         }
@@ -301,6 +288,7 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
         super.writeToPacketNBT(cmp);
 
         cmp.putInt(TAG_MANA, mana);
+        cmp.putFloat(TAG_PURITY, purity);
         if (flowerBindingPos != null && flowerBindingDimensionId != null) {
             CompoundTag binding = NbtUtils.writeBlockPos(flowerBindingPos);
             binding.putString(TAG_DIMENSION_ID, flowerBindingDimensionId);
@@ -317,6 +305,7 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
         super.readFromPacketNBT(cmp);
 
         mana = cmp.getInt(TAG_MANA);
+        purity = cmp.getFloat(TAG_PURITY);
 
         CompoundTag binding = cmp.getCompound(TAG_FLOWER_BINDING);
         flowerBindingPos = NbtUtils.readBlockPos(binding);
@@ -354,9 +343,10 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
 
     @Override
     public void receiveMana(int mana) {
-        if (mana < getMaxMana()) {
-            addMana((int) (mana * (1 - MANA_COST)));
-            sync();
+        if (!getLevel().isClientSide) {
+            mana = Mth.clamp(this.mana + mana, 0, getMaxMana());
+            syncMana(mana);
+            getBlockFlower().syncMana(mana);
         }
     }
 
@@ -373,6 +363,29 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
     @Override
     public String getOutputKey() {
         return outputKey;
+    }
+
+    @Override
+    public float getPurity() {
+        return purity;
+    }
+
+    @Override
+    public void updatePurity(int mana, float purity) {
+        if (!level.isClientSide) {
+            float newPurity = (this.purity * getCurrentMana() + purity * mana) / (getCurrentMana() + mana);
+            this.purity = newPurity;
+            sync();
+            ManalinkiumBlockEntity manalink = getBlockFlower();
+            manalink.purity = newPurity;
+            manalink.sync();
+        }
+    }
+
+    @Override
+    public void receiveManaWithPurity(int mana, float purity) {
+        updatePurity(mana, purity);
+        receiveMana(mana);
     }
 
     public static class WandHud<F extends ManalinkiumBlockEntity> implements WandHUD {
@@ -397,8 +410,7 @@ public class ManalinkiumBlockEntity extends SpecialFlowerBlockEntity implements 
 
             RenderHelper.renderHUDBox(gui, centerX - left, centerY + 8, centerX + right, centerY + Math.max(30, minDown));
 
-            BotaniaAPIClient.instance().drawComplexManaHUD(gui, color, flower.getMana(), flower.getMaxMana(),
-                    name, flower.getFlowerIcon(), flower.isValidFlowerBinding);
+            BotaniaAPIClient.instance().drawComplexManaHUD(gui, color, flower.getCurrentMana(), flower.getMaxMana(), name, flower.getFlowerIcon(), flower.isValidFlowerBinding);
         }
 
         @Override

@@ -1,9 +1,9 @@
 package io.github.megadoxs.megabotany.common.data;
 
 import io.github.megadoxs.megabotany.common.MegaBotany;
+import io.github.megadoxs.megabotany.common.MegaBotanyTags;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyFlowerBlocks;
 import io.github.megadoxs.megabotany.common.item.MegaBotanyItems;
-import io.github.megadoxs.megabotany.common.util.MegaBotanyTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;

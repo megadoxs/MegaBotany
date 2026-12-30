@@ -10,7 +10,7 @@
     "description": {
       "translate": "advancement.megabotany:female_orichalcos_set.desc"
     },
-    "frame": "challenge",
+    "frame": "task",
     "hidden": false,
     "icon": {
       "item": "megabotany:orichalcos_helmet_female",

@@ -197,7 +197,7 @@ public class CoreGod extends BaubleItem implements CustomCreativeTabContents {
 
     public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flags) {
         super.appendHoverText(stack, world, tooltip, flags);
-        tooltip.add(Component.translatable("misc.megabotany.wings" + getVariant(stack)));
+        tooltip.add(Component.translatable("tooltip.megabotany.wings", Component.translatable("tooltip.megabotany.wings" + getVariant(stack))));
     }
 
     private static String playerStr(Player player) {

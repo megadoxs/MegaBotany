@@ -35,9 +35,9 @@ public class JEIMegaBotanyPlugin implements IModPlugin {
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registry) {
         IIngredientSubtypeInterpreter<ItemStack> interpreter = (stack, ctx) -> BaseBrewItem.getSubtype(stack);
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.INFINITE_BREW.get(),  interpreter);
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.INFINITE_SPLASH_BREW.get(),  interpreter);
-        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.INFINITE_LINGERING_BREW.get(),  interpreter);
+        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.INFINITE_BREW.get(), interpreter);
+        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.INFINITE_SPLASH_BREW.get(), interpreter);
+        registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.INFINITE_LINGERING_BREW.get(), interpreter);
 
         registry.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, MegaBotanyItems.GOD_CORE.get(), (stack, ctx) -> String.valueOf(FlugelTiaraItem.getVariant(stack)));
     }

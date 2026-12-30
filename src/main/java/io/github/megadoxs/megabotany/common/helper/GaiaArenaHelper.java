@@ -1,19 +1,17 @@
 package io.github.megadoxs.megabotany.common.helper;
 
 import com.google.common.collect.ImmutableList;
+import io.github.megadoxs.megabotany.common.MegaBotanyTags;
 import io.github.megadoxs.megabotany.common.entity.GaiaGuardianIII;
-import io.github.megadoxs.megabotany.common.util.MegaBotanyTags;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BeaconBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -36,15 +34,14 @@ public class GaiaArenaHelper {
 
     public static final float ARENA_RANGE = 12.0F;
     public static final int ARENA_HEIGHT = 5;
-    public static final List<String> mods = List.of("minecraft", "botania", "megabotany"); // will have to be renamed do megabotany
+    public static final List<String> mods = List.of("minecraft", "botania", "megabotany"); // only blocks/items from these mods are allowed
 
-    private static final List<BlockPos> PYLON_LOCATIONS = ImmutableList.of(
+    public static final List<BlockPos> PYLON_LOCATIONS = ImmutableList.of(
             new BlockPos(4, 1, 4),
             new BlockPos(4, 1, -4),
             new BlockPos(-4, 1, 4),
             new BlockPos(-4, 1, -4)
     );
-    private static final TagKey<Block> BLACKLIST = BotaniaTags.Blocks.GAIA_BREAK_BLACKLIST;
 
     public static boolean shouldSpawn(Player player, Level world, BlockPos pos) {
 
@@ -151,7 +148,7 @@ public class GaiaArenaHelper {
                         trippedPositions.add(pos.below());
                     }
 
-                    if (!allowBlockHere && isBlockHere && !state.is(BLACKLIST)) //ceiling is obstructed in this column
+                    if (!allowBlockHere && isBlockHere && !state.is(BotaniaTags.Blocks.GAIA_BREAK_BLACKLIST)) //ceiling is obstructed in this column
                     {
                         trippedPositions.add(pos);
                     }
@@ -199,33 +196,6 @@ public class GaiaArenaHelper {
 
             WispParticleData data = WispParticleData.wisp(0.5F, r, g, b);
             level.addParticle(data, x, y, z, (float) (Math.random() - 0.5F) * m, (float) (Math.random() - 0.5F) * mv, (float) (Math.random() - 0.5F) * m);
-        }
-    }
-
-    public static void particles(Entity entity, BlockPos source) {
-        Level level = entity.level();
-
-        Vec3 pos = VecHelper.fromEntityCenter(entity).subtract(0, 0.2, 0);
-        for (BlockPos arr : PYLON_LOCATIONS) {
-            Vec3 pylonPos = new Vec3(source.getX() + arr.getX(), source.getY() + arr.getY(), source.getZ() + arr.getZ());
-            double worldTime = entity.tickCount;
-            worldTime /= 5;
-
-            float rad = 0.75F + (float) Math.random() * 0.05F;
-            double xp = pylonPos.x + 0.5 + Math.cos(worldTime) * rad;
-            double zp = pylonPos.z + 0.5 + Math.sin(worldTime) * rad;
-
-            Vec3 partPos = new Vec3(xp, pylonPos.y, zp);
-            Vec3 mot = pos.subtract(partPos).scale(0.04);
-
-            float r = 0.7F + (float) Math.random() * 0.3F;
-            float g = (float) Math.random() * 0.3F;
-            float b = 0.7F + (float) Math.random() * 0.3F;
-
-            WispParticleData data = WispParticleData.wisp(0.25F + (float) Math.random() * 0.1F, r, g, b, 1);
-            level.addParticle(data, partPos.x, partPos.y, partPos.z, 0, -(-0.075F - (float) Math.random() * 0.015F), 0);
-            WispParticleData data1 = WispParticleData.wisp(0.4F, r, g, b);
-            level.addParticle(data1, partPos.x, partPos.y, partPos.z, (float) mot.x, (float) mot.y, (float) mot.z);
         }
     }
 

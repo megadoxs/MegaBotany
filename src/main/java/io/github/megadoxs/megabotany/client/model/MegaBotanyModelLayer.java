@@ -13,4 +13,6 @@ public class MegaBotanyModelLayer {
     public static final ModelLayerLocation PHOTONIUM_OUTER_ARMOR = new ModelLayerLocation(new ResourceLocation(MegaBotany.MOD_ID, "photonium_armor"), "outer");
     public static final ModelLayerLocation ORICHALCOS_FEMALE_INNER_ARMOR = new ModelLayerLocation(new ResourceLocation(MegaBotany.MOD_ID, "orichalcos_armor_female"), "inner");
     public static final ModelLayerLocation ORICHALCOS_FEMALE_OUTER_ARMOR = new ModelLayerLocation(new ResourceLocation(MegaBotany.MOD_ID, "orichalcos_armor_female"), "outer");
+
+    public static final ModelLayerLocation MANA_REFINER = new ModelLayerLocation(new ResourceLocation(MegaBotany.MOD_ID, "mana_refiner"), "main");
 }

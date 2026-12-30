@@ -55,7 +55,8 @@ import java.util.stream.StreamSupport;
 
 public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wandable {
     public static final Supplier<IMultiblock> MULTIBLOCK = Suppliers.memoize(() -> {
-        record Matcher(TagKey<Block> tag, Direction.Axis displayedRotation, Block defaultBlock) implements IStateMatcher {
+        record Matcher(TagKey<Block> tag, Direction.Axis displayedRotation,
+                       Block defaultBlock) implements IStateMatcher {
             @Override
             public BlockState getDisplayedState(long ticks) {
                 var blocks = StreamSupport.stream(BuiltInRegistries.BLOCK.getTagOrEmpty(this.tag).spliterator(), false)

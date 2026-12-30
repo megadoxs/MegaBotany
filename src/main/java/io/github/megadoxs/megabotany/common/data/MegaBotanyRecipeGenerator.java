@@ -1,10 +1,10 @@
 package io.github.megadoxs.megabotany.common.data;
 
 import io.github.megadoxs.megabotany.common.MegaBotany;
+import io.github.megadoxs.megabotany.common.MegaBotanyTags;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlocks;
 import io.github.megadoxs.megabotany.common.crafting.recipe.RelicRecipe;
 import io.github.megadoxs.megabotany.common.item.MegaBotanyItems;
-import io.github.megadoxs.megabotany.common.util.MegaBotanyTags;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.resources.ResourceLocation;

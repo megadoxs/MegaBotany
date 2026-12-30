@@ -1,8 +1,9 @@
 package io.github.megadoxs.megabotany.common.entity;
 
-import io.github.megadoxs.megabotany.client.renderer.GaiaGuardianBossBarHandler;
+import io.github.megadoxs.megabotany.client.core.handler.GaiaGuardianBossBarHandler;
 import io.github.megadoxs.megabotany.common.MegaBotany;
 import io.github.megadoxs.megabotany.common.helper.GaiaArenaHelper;
+import io.github.megadoxs.megabotany.common.helper.ParticleHelper;
 import io.github.megadoxs.megabotany.common.mixin.InventoryAccessor;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.client.Minecraft;
@@ -484,7 +485,8 @@ public class GaiaGuardianIII extends Monster implements IEntityAdditionalSpawnDa
                 player.getAbilities().flying &= player.getAbilities().instabuild;
 
             if (getInvulnerableTime() > 20)
-                GaiaArenaHelper.particles(this, source);
+                ParticleHelper.spiralToEntity(level(), tickCount, source, GaiaArenaHelper.PYLON_LOCATIONS, this, 0.7F, 0F, 0.7F);
+            //GaiaArenaHelper.particles(this, source);
             return;
         }
         bossInfo.setProgress(getHealth() / getMaxHealth());

@@ -6,28 +6,38 @@
     "AbstractArrowMixin",
     "ArmorModelsMixin",
     "BotaniaBlockEntitiesMixin",
+    "BotaniaItemsMixin",
     "BreweryBlockEntityMixin",
+    "BurstEntityMixin",
     "EquipmentHandlerMixin",
     "EyeOfTheFlugelMixin",
+    "GeneratingFlowerBlockEntityMixin",
     "InventoryAccessor",
     "KeyOfTheKingsLawMixin",
     "LightningBoltMixin",
-    "ManaBurstEntityMixin",
-    "ManaSpreaderBlockEntityMixin",
+    "ManaBandManaItemMixin",
+    "ManaPoolBlockEntityMixin",
+    "ManaPoolBlockEntityRendererMixin",
+    "ManaSparkEntityMixin",
     "ManaSpreaderBlockEntityRendererMixin",
     "ManaSpreaderBlockEntityWandHudMixin",
     "ManaSpreaderBlockMixin",
+    "ManaTabletManaItemMixin",
     "MonocleMixin",
     "PlayerMixin",
     "PylonBlockEntityAccessor",
     "PylonBlockEntityMixin",
     "PylonBlockVariantMixin",
     "ServerLevelMixin",
+    "SpreaderBlockEntityMixin",
     "WandOfTheForestItemMixin"
   ],
   "client": [
   ],
   "injectors": {
     "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
   }
 }

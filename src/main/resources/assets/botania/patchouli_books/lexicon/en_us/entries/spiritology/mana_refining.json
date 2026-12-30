@@ -1,0 +1,22 @@
+{
+  "Generates 1M mana (a full manapool) in 5mins while consuming 64 fuel if purity at 50%":"The bigger the difference the more time it takes and the more fuel in consumed",
+  "name": "megabotany.entry.mana_refining",
+  "category": "botania:spiritology",
+  "icon": "megabotany:twilight_prism",
+  "entry_color": "aa00aa",
+  "advancement": "megabotany:spirit_portal",
+  "pages": [
+    {
+      "type": "text",
+      "text": "megabotany.page.mana_refining0"
+    },
+    {
+      "type": "multiblock",
+      "multiblock_id": "megabotany:twilight_prism",
+      "text": "megabotany.page.mana_refining1"
+    }
+  ],
+  "extra_recipe_mappings": {
+    "megabotany:twilight_prism": 0
+  }
+}

@@ -124,6 +124,6 @@ public class BottledFlame extends BaubleItem { //TODO display either in chat or 
     @Override
     public void appendHoverText(ItemStack stack, Level world, List<Component> tooltip, TooltipFlag flags) {
         super.appendHoverText(stack, world, tooltip, flags);
-        tooltip.add(Component.translatable("misc.megabotany.mode").append(": ").append(Component.translatable("misc.megabotany.bottled_flame.mode." + ItemNBTHelper.getInt(stack, TAG_MODE, 0))));
+        tooltip.add(Component.translatable("tooltip.megabotany.bottled_flame.mode", Component.translatable("tooltip.megabotany.bottled_flame.mode." + ItemNBTHelper.getInt(stack, TAG_MODE, 0))));
     }
 }

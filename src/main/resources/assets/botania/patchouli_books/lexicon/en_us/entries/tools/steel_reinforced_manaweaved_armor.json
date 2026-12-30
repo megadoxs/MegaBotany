@@ -2,7 +2,6 @@
   "name": "megabotany.entry.steelReinforcedManaweavedArmor",
   "category": "botania:tools",
   "icon": "megabotany:manaweavedsteel_helmet",
-  "priority": true,
   "advancement": "megabotany:root",
   "pages": [
     {

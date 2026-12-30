@@ -10,7 +10,7 @@
     "description": {
       "translate": "advancement.megabotany:mana_master.desc"
     },
-    "frame": "challenge",
+    "frame": "task",
     "hidden": false,
     "icon": {
       "item": "megabotany:master_band_of_mana"

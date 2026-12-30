@@ -24,5 +24,13 @@ public class ColorHandler {
 
             return r << 16 | g << 8 | b;
         }, MegaBotanyItems.INFINITE_BREW.get(), MegaBotanyItems.INFINITE_SPLASH_BREW.get(), MegaBotanyItems.INFINITE_LINGERING_BREW.get());
+
+//        items.register((s, t) -> {
+//            if (t != 1) { //what is t?
+//                return -1;
+//            }
+//
+//
+//        }, MegaBotanyItems.NATURE_ORB.get());
     }
 }

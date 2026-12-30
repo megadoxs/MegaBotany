@@ -29,6 +29,7 @@ public class MegaBotanyBlockStateGenerator extends BlockStateProvider {
         blockWithItem(MegaBotanyBlocks.ORICHALCOS_BLOCK);
 
         noModelBlock(MegaBotanyBlocks.PEDESTAL);
+        noModelBlock(MegaBotanyBlocks.TWILIGHT_PRISM);
         noModelBlock(MegaBotanyBlocks.REDSTONE_ELVEN_SPREADER);
         noModelBlock(MegaBotanyBlocks.REDSTONE_GAIA_SPREADER);
 
@@ -36,7 +37,11 @@ public class MegaBotanyBlockStateGenerator extends BlockStateProvider {
         for (Block b : ForgeRegistries.BLOCKS) {
             ResourceLocation id = ForgeRegistries.BLOCKS.getKey(b);
             if (MegaBotany.MOD_ID.equals(id.getNamespace()) && b instanceof FlowerBlock) {
-                simpleBlock(b, models().cross(blockTexture(b).getPath(), blockTexture(b)).renderType("cutout"));
+                ResourceLocation texture = blockTexture(b);
+                simpleBlock(b, models()
+                        .withExistingParent(texture.getPath(), new ResourceLocation("botania", "block/shapes/cross"))
+                        .texture("cross", texture)
+                        .renderType("cutout"));
             }
         }
 

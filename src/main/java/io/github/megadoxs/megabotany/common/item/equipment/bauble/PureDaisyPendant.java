@@ -19,7 +19,6 @@ import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
-import vazkii.botania.api.mana.ManaItemHandler;
 import vazkii.botania.api.recipe.PureDaisyRecipe;
 import vazkii.botania.client.fx.SparkleParticleData;
 import vazkii.botania.client.fx.WispParticleData;
@@ -44,12 +43,12 @@ public class PureDaisyPendant extends BaubleItem {
     public void onWornTick(ItemStack stack, LivingEntity entity) {
         Level level = entity.level();
         BlockPos pos = getPos(stack);
-        if(level.isClientSide && findRecipe(pos, level) != null){
-            if (Minecraft.getInstance().options.keyUse.isDown()){
+        if (level.isClientSide && findRecipe(pos, level) != null) {
+            if (Minecraft.getInstance().options.keyUse.isDown()) {
                 ItemNBTHelper.setInt(stack, TAG_TICK_REMAINING, ItemNBTHelper.getInt(stack, TAG_TICK_REMAINING, DELAY) - 1);
                 SparkleParticleData data = SparkleParticleData.sparkle((float) Math.random(), 1F, 1F, 1F, 5);
                 level.addParticle(data, pos.getX() + Math.random(), pos.getY() + Math.random(), pos.getZ() + Math.random(), 0, 0, 0);
-                if (ItemNBTHelper.getInt(stack, TAG_TICK_REMAINING, DELAY) == 0){
+                if (ItemNBTHelper.getInt(stack, TAG_TICK_REMAINING, DELAY) == 0) {
                     MegaBotanyNetwork.sendToServer(new PureDaisyPendantRecipePacket(pos));
                     for (int i = 0; i < 25; i++) {
                         double x = pos.getX() + Math.random();
@@ -60,8 +59,7 @@ public class PureDaisyPendant extends BaubleItem {
                         level.addParticle(data2, x, y, z, 0, 0, 0);
                     }
                 }
-            }
-            else
+            } else
                 ItemNBTHelper.setInt(stack, TAG_TICK_REMAINING, DELAY);
         }
     }
@@ -71,7 +69,7 @@ public class PureDaisyPendant extends BaubleItem {
         ItemStack stack = getStack(evt.getEntity());
         BlockPos pos = getPos(stack);
 
-        if ((pos == null || !pos.equals(evt.getPos())) && findRecipe(evt.getPos(), evt.getLevel()) != null){
+        if ((pos == null || !pos.equals(evt.getPos())) && findRecipe(evt.getPos(), evt.getLevel()) != null) {
             CompoundTag blockPos = new CompoundTag();
             blockPos.putInt("x", evt.getPos().getX());
             blockPos.putInt("y", evt.getPos().getY());

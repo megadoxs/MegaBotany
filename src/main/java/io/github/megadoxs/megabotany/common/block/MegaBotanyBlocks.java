@@ -2,9 +2,11 @@ package io.github.megadoxs.megabotany.common.block;
 
 import io.github.megadoxs.megabotany.api.RedstoneSpreader;
 import io.github.megadoxs.megabotany.common.MegaBotany;
+import io.github.megadoxs.megabotany.common.block.block_entity.ManaRefinerBlock;
 import io.github.megadoxs.megabotany.common.block.block_entity.PedestalBlock;
 import io.github.megadoxs.megabotany.common.block.block_entity.SpiritPortalBlock;
 import io.github.megadoxs.megabotany.common.item.MegaBotanyItems;
+import io.github.megadoxs.megabotany.common.item.block.ManaRefinerItem;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -20,6 +22,7 @@ import net.minecraftforge.registries.RegistryObject;
 import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.block.mana.ManaSpreaderBlock;
 
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 import static vazkii.botania.common.block.BotaniaBlocks.dreamwood;
@@ -31,6 +34,7 @@ public class MegaBotanyBlocks {
 
     public static final RegistryObject<Block> SPIRIT_PORTAL = registerBlock("spirit_portal", () -> new SpiritPortalBlock(BlockBehaviour.Properties.copy(BotaniaBlocks.alfPortal)));
     public static final RegistryObject<Block> PEDESTAL = registerBlock("pedestal", () -> new PedestalBlock(BlockBehaviour.Properties.copy(Blocks.QUARTZ_BLOCK)));
+    public static final RegistryObject<Block> TWILIGHT_PRISM = registerBlock("twilight_prism", () -> new ManaRefinerBlock(BlockBehaviour.Properties.copy(BotaniaBlocks.manaPylon)), ManaRefinerItem::new);
 
     public static final RegistryObject<Block> PHOTONIUM_BLOCK = registerBlock("photonium_block", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_BLOCK)));
     public static final RegistryObject<Block> SHADOWIUM_BLOCK = registerBlock("shadowium_block", () -> new Block(BlockBehaviour.Properties.copy(Blocks.DIAMOND_BLOCK)));
@@ -40,8 +44,12 @@ public class MegaBotanyBlocks {
     public static final RegistryObject<Block> REDSTONE_GAIA_SPREADER = registerBlock("redstone_gaia_spreader", () -> manaSpreader(ManaSpreaderBlock.Variant.GAIA));
 
     private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block) {
+        return registerBlock(name, block, BlockItem::new);
+    }
+
+    private static <T extends Block> RegistryObject<T> registerBlock(String name, Supplier<T> block, BiFunction<Block, Item.Properties, BlockItem> itemFactory) {
         RegistryObject<T> toReturn = BLOCKS.register(name, block);
-        registerBlockItem(name, toReturn);
+        MegaBotanyItems.ITEMS.register(name, () -> itemFactory.apply(toReturn.get(), new Item.Properties()));
         return toReturn;
     }
 

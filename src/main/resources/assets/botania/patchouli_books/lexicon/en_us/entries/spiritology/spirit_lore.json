@@ -1,0 +1,18 @@
+{
+  "name": "megabotany.entry.spirit_lore",
+  "category": "botania:spiritology",
+  "icon": "megabotany:twilight_prism",
+  "entry_color": "aa00aa",
+  "priority": true,
+  "advancement": "megabotany:spirit_portal",
+  "pages": [
+    {
+      "type": "text",
+      "text": "megabotany.page.spirit_lore0"
+    },
+    {
+      "type": "text",
+      "text": "megabotany.page.spirit_lore1"
+    }
+  ]
+}

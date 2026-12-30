@@ -16,5 +16,7 @@ public class MegaBotanyLayerDefinition {
         consumer.accept(MegaBotanyModelLayer.PHOTONIUM_OUTER_ARMOR, () -> LayerDefinition.create(ModelArmorPhotonium.createOutsideMesh(), 128, 128));
         consumer.accept(MegaBotanyModelLayer.ORICHALCOS_FEMALE_INNER_ARMOR, () -> LayerDefinition.create(ModelArmorOrichalcosFemale.createInsideMesh(), 64, 128));
         consumer.accept(MegaBotanyModelLayer.ORICHALCOS_FEMALE_OUTER_ARMOR, () -> LayerDefinition.create(ModelArmorOrichalcosFemale.createOutsideMesh(), 64, 128));
+
+        consumer.accept(MegaBotanyModelLayer.MANA_REFINER, () -> LayerDefinition.create(ManaRefinerModel.createMesh(), 16, 16));
     }
 }

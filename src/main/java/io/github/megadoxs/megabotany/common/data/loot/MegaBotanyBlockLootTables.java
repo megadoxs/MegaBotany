@@ -18,6 +18,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
+import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.block.decor.FloatingFlowerBlock;
 
 import java.util.ArrayList;
@@ -36,6 +37,7 @@ public class MegaBotanyBlockLootTables extends BlockLootSubProvider {
         dropSelf(MegaBotanyBlocks.ORICHALCOS_BLOCK.get());
 
         dropSelf(MegaBotanyBlocks.SPIRIT_PORTAL.get());
+        dropOther(MegaBotanyBlocks.TWILIGHT_PRISM.get(), BotaniaBlocks.prism);
         dropSelf(MegaBotanyBlocks.PEDESTAL.get());
 
         dropSelf(MegaBotanyBlocks.REDSTONE_ELVEN_SPREADER.get());

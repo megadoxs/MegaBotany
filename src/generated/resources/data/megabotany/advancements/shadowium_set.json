@@ -10,7 +10,7 @@
     "description": {
       "translate": "advancement.megabotany:shadowium_set.desc"
     },
-    "frame": "challenge",
+    "frame": "task",
     "hidden": false,
     "icon": {
       "item": "megabotany:shadowium_helmet",

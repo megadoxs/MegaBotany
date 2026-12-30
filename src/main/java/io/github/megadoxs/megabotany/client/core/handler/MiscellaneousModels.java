@@ -19,11 +19,11 @@ import java.util.stream.IntStream;
 @OnlyIn(Dist.CLIENT)
 @Mod.EventBusSubscriber(modid = MegaBotany.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class MiscellaneousModels {
-    private static final ResourceLocation[] goddessWingIconIds = IntStream.range(1, 3).mapToObj((i) -> new ResourceLocation(MegaBotany.MOD_ID, ("icon/god_core_10_" + i))).toArray(ResourceLocation[]::new);
-    private static final ResourceLocation[] elfWingIconIds = IntStream.range(1, 8).mapToObj((i) -> new ResourceLocation(MegaBotany.MOD_ID, ("icon/god_core_12_" + i))).toArray(ResourceLocation[]::new);
-    private static final ResourceLocation flandreWingIconId = new ResourceLocation(MegaBotany.MOD_ID, "icon/god_core_11");
-    private static final ResourceLocation steamPunkWingIconId = new ResourceLocation(MegaBotany.MOD_ID, "icon/god_core_13");
-    private static final ResourceLocation jimWingIconId = new ResourceLocation(MegaBotany.MOD_ID, "icon/god_core_14");
+    private static final ResourceLocation[] goddessWingIconIds = IntStream.range(1, 3).mapToObj((i) -> new ResourceLocation(MegaBotany.MOD_ID, ("icon/god_core_wing_10_" + i))).toArray(ResourceLocation[]::new);
+    private static final ResourceLocation[] elfWingIconIds = IntStream.range(1, 8).mapToObj((i) -> new ResourceLocation(MegaBotany.MOD_ID, ("icon/god_core_wing_12_" + i))).toArray(ResourceLocation[]::new);
+    private static final ResourceLocation flandreWingIconId = new ResourceLocation(MegaBotany.MOD_ID, "icon/god_core_wing_11");
+    private static final ResourceLocation steamPunkWingIconId = new ResourceLocation(MegaBotany.MOD_ID, "icon/god_core_wing_13");
+    private static final ResourceLocation jimWingIconId = new ResourceLocation(MegaBotany.MOD_ID, "icon/god_core_wing_14");
     private static final ResourceLocation redstoneElvenSpreaderCoreID = new ResourceLocation(MegaBotany.MOD_ID, "block/redstone_elven_spreader_core");
     private static final ResourceLocation redstoneGaiaSpreaderCoreID = new ResourceLocation(MegaBotany.MOD_ID, "block/redstone_gaia_spreader_core");
 

@@ -1,0 +1,13 @@
+{
+  "name": "megabotany.entry.orichalcos_ingot",
+  "category": "botania:spiritology",
+  "icon": "megabotany:orichalcos_ingot",
+  "entry_color": "aa00",
+  "advancement": "megabotany:spirit_portal",
+  "pages": [
+    {
+      "type": "text",
+      "text": "megabotany.page.orichalcos_ingot0"
+    }
+  ]
+}

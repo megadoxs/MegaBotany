@@ -1,9 +1,9 @@
 package io.github.megadoxs.megabotany.common.data;
 
 import io.github.megadoxs.megabotany.common.MegaBotany;
+import io.github.megadoxs.megabotany.common.MegaBotanyTags;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlocks;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyFlowerBlocks;
-import io.github.megadoxs.megabotany.common.util.MegaBotanyTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -130,8 +130,7 @@ public class MegaBotanyBlockTagGenerator extends BlockTagsProvider {
         this.tag(BlockTags.MINEABLE_WITH_PICKAXE).add(
                 MegaBotanyBlocks.PHOTONIUM_BLOCK.get(),
                 MegaBotanyBlocks.SHADOWIUM_BLOCK.get(),
-                MegaBotanyBlocks.ORICHALCOS_BLOCK.get()/*,
-                MegaBotanyBlocks.MORTAR.get()*/
+                MegaBotanyBlocks.ORICHALCOS_BLOCK.get()
         );
 
         this.tag(BlockTags.NEEDS_IRON_TOOL).add(
@@ -142,5 +141,13 @@ public class MegaBotanyBlockTagGenerator extends BlockTagsProvider {
 
         this.tag(MegaBotanyTags.Blocks.GAIA_ILLEGAL_BLOCKS).addOptional(new ResourceLocation("openblocks", "beartrap"));
         this.tag(MegaBotanyTags.Blocks.GAIA_ILLEGAL_BLOCKS).addOptional(new ResourceLocation("thaumictinkerer", "magnet"));
+
+        this.tag(MegaBotanyTags.Blocks.TWILIGHT_PRISM_RECIPIENTS).add(
+                BotaniaBlocks.dilutedPool,
+                BotaniaBlocks.manaPool,
+                BotaniaBlocks.fabulousPool,
+                BotaniaBlocks.creativePool,
+                MegaBotanyBlocks.PEDESTAL.get()
+        );
     }
 }

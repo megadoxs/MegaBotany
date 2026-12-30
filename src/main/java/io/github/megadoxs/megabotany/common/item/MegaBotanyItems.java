@@ -52,7 +52,7 @@ public class MegaBotanyItems {
 
     public static final RegistryObject<Item> EARTH_ESSENCE = ITEMS.register("earth_essence", () -> new Item(new Item.Properties().rarity(Rarity.EPIC)));
     public static final RegistryObject<Item> MEDAL_OF_HEROISM = ITEMS.register("medal_of_heroism", () -> new Item(new Item.Properties().rarity(Rarity.EPIC)));
-    public static final RegistryObject<Item> NATURE_ORB = ITEMS.register("nature_orb", () -> new NatureOrb(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
+    public static final RegistryObject<Item> NATURE_ORB = ITEMS.register("nature_orb", () -> new SpiritOrb(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
     public static final RegistryObject<Item> MASTER_BAND_OF_MANA = ITEMS.register("master_band_of_mana", () -> new MasterBandOfMana(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> FROST_RING = ITEMS.register("frost_ring", () -> new RingOfFrost(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> WALL_JUMP_AMULET = ITEMS.register("wall_jump_amulet", () -> new WallJumpAmulet(new Item.Properties().stacksTo(1)));

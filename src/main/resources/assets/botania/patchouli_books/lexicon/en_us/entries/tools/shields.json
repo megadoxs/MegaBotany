@@ -1,0 +1,27 @@
+{
+  "name": "megabotany.entry.shields",
+  "category": "botania:tools",
+  "icon": "megabotany:terrasteel_shield",
+  "advancement": "megabotany:spirit_portal",
+  "pages": [
+    {
+      "type": "text",
+      "text": "megabotany.page.shields0"
+    },
+    {
+      "type": "crafting",
+      "text": "megabotany.page.shields1",
+      "recipe": "megabotany:manasteel_shield"
+    },
+    {
+      "type": "crafting",
+      "text": "megabotany.page.shields2",
+      "recipe": "megabotany:elementium_shield"
+    },
+    {
+      "type": "crafting",
+      "text": "megabotany.page.shields3",
+      "recipe": "megabotany:terrasteel_shield"
+    }
+  ]
+}

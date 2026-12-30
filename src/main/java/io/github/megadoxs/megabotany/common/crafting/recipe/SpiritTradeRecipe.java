@@ -22,8 +22,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-//TODO eventually this should be made into two different recipe, one evil Spirit Trade and one good Spirit Trade
-public class SpiritTradeRecipe implements Recipe<Container> { //TODO do this class the same way botania do recipe class, getResultItem being null throws an error
+//TODO update this to care about mana purity
+public class SpiritTradeRecipe implements Recipe<Container> {
     private final ResourceLocation id;
     private final NonNullList<Ingredient> inputs;
     private final ImmutableList<ItemStack> dayOutputs;
@@ -86,8 +86,13 @@ public class SpiritTradeRecipe implements Recipe<Container> { //TODO do this cla
     }
 
     @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
     public ItemStack assemble(Container pContainer, RegistryAccess pRegistryAccess) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override
@@ -97,7 +102,7 @@ public class SpiritTradeRecipe implements Recipe<Container> { //TODO do this cla
 
     @Override
     public ItemStack getResultItem(RegistryAccess pRegistryAccess) {
-        return null;
+        return ItemStack.EMPTY;
     }
 
     @Override

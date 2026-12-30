@@ -2,7 +2,6 @@
   "name": "megabotany.entry.photoniumArmor",
   "category": "botania:tools",
   "icon": "megabotany:photonium_helmet",
-  "priority": true,
   "advancement": "megabotany:spirit_portal",
   "pages": [
     {

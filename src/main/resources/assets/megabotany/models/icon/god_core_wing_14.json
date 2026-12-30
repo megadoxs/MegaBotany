@@ -1,0 +1,6 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "megabotany:icon/god_core_wing_5"
+  }
+}

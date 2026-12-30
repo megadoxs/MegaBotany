@@ -1,9 +1,7 @@
 package io.github.megadoxs.megabotany.common.block.flower.functional;
 
 import io.github.megadoxs.megabotany.common.block.MegaBotanyFlowerBlocks;
-import io.github.megadoxs.megabotany.common.item.MegaBotanyItems;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -12,13 +10,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.block_entity.FunctionalFlowerBlockEntity;
 import vazkii.botania.api.block_entity.RadiusDescriptor;
 
-import java.util.List;
 import java.util.stream.StreamSupport;
 
 public class AnnoyingFlowerBlockEntity extends FunctionalFlowerBlockEntity {

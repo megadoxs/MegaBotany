@@ -1,17 +1,22 @@
 package io.github.megadoxs.megabotany.common.mixin;
 
 import io.github.megadoxs.megabotany.api.block_entity.DimensionalFlowerWandBindable;
+import io.github.megadoxs.megabotany.common.MegaBotany;
+import io.github.megadoxs.megabotany.common.block.MegaBotanyBlocks;
+import io.github.megadoxs.megabotany.common.block.block_entity.ManaRefinerBlockEntity;
+import io.github.megadoxs.megabotany.common.sound.MegaBotanySounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,61 +24,60 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import vazkii.botania.api.block.Bound;
+import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.helper.ItemNBTHelper;
+import vazkii.botania.common.helper.PlayerHelper;
 import vazkii.botania.common.item.WandOfTheForestItem;
-
-import java.util.Optional;
 
 @Mixin(WandOfTheForestItem.class)
 public abstract class WandOfTheForestItemMixin {
     @Unique
     private static final String TAG_DIMENSION_ID = "dimensionId";
 
-    @Unique
-    private static boolean tryCompleteBinding(BlockPos src, String dimensionId, ItemStack stack, UseOnContext ctx) {
+    @Inject(method = "tryCompleteBinding", at = @At("HEAD"), cancellable = true, remap = false)
+    private static void completeBinding(BlockPos src, ItemStack stack, UseOnContext ctx, CallbackInfoReturnable<Boolean> cir) {
+        String dimensionId = ItemNBTHelper.getString(stack, TAG_DIMENSION_ID, "");
+        Level level = ctx.getLevel();
         BlockPos dest = ctx.getClickedPos();
-        if (!dest.equals(src)) {
-            ItemNBTHelper.setString(stack, TAG_DIMENSION_ID, "");
+        String currentId = level.dimension().location().toString();
+        if (dimensionId.isEmpty() || dimensionId.equals(currentId) && dest.equals(src))
+            return;
 
-            BlockEntity tile = ctx.getLevel().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimensionId))).getBlockEntity(src);
-            if (tile instanceof DimensionalFlowerWandBindable && ctx.getLevel().getBlockEntity(dest) instanceof DimensionalFlowerWandBindable bindable) {
-                bindable.bindTo(ctx.getPlayer(), stack, src, tile.getLevel().dimension().location().toString(), ctx.getClickedFace());
-                WandOfTheForestItem.setBindingAttempt(stack, Bound.UNBOUND_POS);
-                return true;
-            }
+        cir.setReturnValue(true);
+        if (level.isClientSide)
+            return;
+
+        Level srcLevel = level.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, new ResourceLocation(dimensionId)));
+        if (srcLevel == null || !(srcLevel.getBlockEntity(src) instanceof DimensionalFlowerWandBindable)) {
+            WandOfTheForestItem.setBindingAttempt(stack, Bound.UNBOUND_POS);
         }
-        return false;
+        else if (level.getBlockEntity(dest) instanceof DimensionalFlowerWandBindable bindable) {
+            bindable.bindTo(ctx.getPlayer(), stack, src, dimensionId, ctx.getClickedFace());
+            WandOfTheForestItem.setBindingAttempt(stack, Bound.UNBOUND_POS);
+        }
     }
 
-    @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "useOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"), cancellable = true)
     private void useOn(UseOnContext ctx, CallbackInfoReturnable<InteractionResult> cir) {
-        ItemStack stack = ctx.getItemInHand();
-        Level world = ctx.getLevel();
-        Player player = ctx.getPlayer();
+        Level level = ctx.getLevel();
         BlockPos pos = ctx.getClickedPos();
-        Optional<BlockPos> boundPos = WandOfTheForestItem.getBindingAttempt(stack);
-        String dimensionId = ItemNBTHelper.getString(stack, TAG_DIMENSION_ID, "");
+        BlockState state = level.getBlockState(pos);
+        ItemStack stack = ctx.getItemInHand();
 
-        if (player == null) {
-            cir.setReturnValue(InteractionResult.PASS);
-            return;
-        }
-
-        if (!dimensionId.isEmpty() && player.isSecondaryUseActive() && !world.isClientSide && boundPos.filter(loc -> tryCompleteBinding(loc, dimensionId, stack, ctx)).isPresent()) {
-            cir.setReturnValue(InteractionResult.SUCCESS);
-            return;
-        }
-
-
-        BlockEntity tile = world.getBlockEntity(pos);
-        if (WandOfTheForestItem.getBindMode(stack) && WandOfTheForestItem.getBindingAttempt(stack).isEmpty() && !world.isClientSide && tile instanceof DimensionalFlowerWandBindable && player.isShiftKeyDown()) {
-            if (boundPos.filter(pos::equals).isPresent()) {
-                WandOfTheForestItem.setBindingAttempt(stack, Bound.UNBOUND_POS);
-            } else {
-                WandOfTheForestItem.setBindingAttempt(stack, pos);
-                ItemNBTHelper.setString(stack, TAG_DIMENSION_ID, world.dimension().location().toString());
+        if (state.is(BotaniaBlocks.prism) && ManaRefinerBlockEntity.canManaRefinerExist(level, pos)) {
+            if (!level.isClientSide) {
+                level.setBlockAndUpdate(pos, MegaBotanyBlocks.TWILIGHT_PRISM.get().defaultBlockState());
+                level.playSound(null, pos, MegaBotanySounds.MANA_REFINER_FORMS.get(), SoundSource.BLOCKS, 1F, 1F);
+                PlayerHelper.grantCriterion((ServerPlayer) ctx.getPlayer(), new ResourceLocation(MegaBotany.MOD_ID, "alchemist"), "code_triggered");
             }
+            cir.setReturnValue(InteractionResult.SUCCESS);
+        }
+        else if (WandOfTheForestItem.getBindMode(stack) && ctx.getPlayer().isShiftKeyDown() && level.getBlockEntity(pos) instanceof DimensionalFlowerWandBindable) {
+            String currentId = level.dimension().location().toString();
+            boolean selected = WandOfTheForestItem.getBindingAttempt(stack).filter(pos::equals).isPresent() && currentId.equals(ItemNBTHelper.getString(stack, TAG_DIMENSION_ID, ""));
 
+            WandOfTheForestItem.setBindingAttempt(stack, selected ? Bound.UNBOUND_POS : pos);
+            if (!selected) ItemNBTHelper.setString(stack, TAG_DIMENSION_ID, currentId);
             cir.setReturnValue(InteractionResult.SUCCESS);
         }
     }

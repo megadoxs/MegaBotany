@@ -38,6 +38,8 @@ public class MegaBotanyAdvancementGenerator extends ForgeAdvancementProvider {
             armorSetAdvancement(MegaBotanyItems.PHOTONIUM_HELMET.get(), spirit_portal, consumer, "photonium_set");
             Advancement ticket = obtainItemAdvancement(MegaBotanyItems.TICKET.get(), spirit_portal, consumer);
 
+            Advancement alchemist = codeTriggeredAdvancement(MegaBotanyBlocks.TWILIGHT_PRISM.get().asItem(), spirit_portal, FrameType.TASK, consumer, "alchemist");
+
             Advancement kill_gaia_iii = advancement("kill_gaia_iii", ticket, MegaBotanyItems.PANDORA_BOX.get(), FrameType.CHALLENGE, KilledTrigger.TriggerInstance.playerKilledEntity(EntityPredicate.Builder.entity().of(MegaBotanyEntities.GAIA_GUARDIAN_III.get())), consumer);
             relicAdvancement(MegaBotanyItems.INFINITE_DRINK.get(), kill_gaia_iii, consumer);
             relicAdvancement(MegaBotanyItems.EXCALIBUR.get(), kill_gaia_iii, consumer);
@@ -47,7 +49,7 @@ public class MegaBotanyAdvancementGenerator extends ForgeAdvancementProvider {
             relicAdvancement(MegaBotanyItems.ABSOLUTION_PENDANT.get(), kill_gaia_iii, consumer);
 
             Advancement orichalcos_ingot = obtainItemAdvancement(MegaBotanyItems.ORICHALCOS_INGOT.get(), kill_gaia_iii, consumer);
-            codeTriggeredAdvancement(MegaBotanyItems.MASTER_BAND_OF_MANA.get(), orichalcos_ingot, FrameType.CHALLENGE, consumer, "mana_master");
+            codeTriggeredAdvancement(MegaBotanyItems.MASTER_BAND_OF_MANA.get(), orichalcos_ingot, FrameType.TASK, consumer, "mana_master");
             armorSetAdvancement(MegaBotanyItems.ORICHALCOS_HELMET_FEMALE.get(), orichalcos_ingot, consumer, "female_orichalcos_set");
         }
 
@@ -64,7 +66,7 @@ public class MegaBotanyAdvancementGenerator extends ForgeAdvancementProvider {
         }
 
         private static void armorSetAdvancement(Item icon, Advancement parent, Consumer<Advancement> consumer, String name) {
-            codeTriggeredAdvancement(icon, parent, FrameType.CHALLENGE, consumer, name);
+            codeTriggeredAdvancement(icon, parent, FrameType.TASK, consumer, name);
         }
 
         private static void relicAdvancement(Item relic, Advancement parent, Consumer<Advancement> consumer) {

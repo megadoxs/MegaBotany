@@ -1,0 +1,38 @@
+{
+  "mana_refiner_forms": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "botania:enchanter_form"
+      }
+    ],
+    "subtitle": "subtitles.megabotany.mana_refiner_forms"
+  },
+  "mana_refiner_fades": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "botania:enchanter_fade"
+      }
+    ],
+    "subtitle": "subtitles.megabotany.mana_refiner_fades"
+  },
+  "runic_upgrade_added": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.note_block.chime"
+      }
+    ],
+    "subtitle": "subtitles.megabotany.runic_upgrade_added"
+  },
+  "runic_upgrade_maxed": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "minecraft:block.beacon.activate"
+      }
+    ],
+    "subtitle": "subtitles.megabotany.runic_upgrade_maxed"
+  }
+}

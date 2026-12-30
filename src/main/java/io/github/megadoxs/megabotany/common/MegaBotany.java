@@ -1,22 +1,25 @@
 package io.github.megadoxs.megabotany.common;
 
 import com.google.common.base.Suppliers;
-import com.mojang.logging.LogUtils;
+import io.github.megadoxs.megabotany.api.PurityHolder;
+import io.github.megadoxs.megabotany.client.core.MegaBotanyShaders;
 import io.github.megadoxs.megabotany.client.core.handler.ColorHandler;
+import io.github.megadoxs.megabotany.client.core.handler.GaiaGuardianBossBarHandler;
 import io.github.megadoxs.megabotany.client.model.MegaBotanyLayerDefinition;
-import io.github.megadoxs.megabotany.client.renderer.GaiaGuardianBossBarHandler;
-import io.github.megadoxs.megabotany.client.renderer.GaiaGuardianIIIRenderer;
-import io.github.megadoxs.megabotany.client.renderer.LandMineRenderer;
+import io.github.megadoxs.megabotany.client.renderer.entity.GaiaGuardianIIIRenderer;
+import io.github.megadoxs.megabotany.client.renderer.entity.LandMineRenderer;
 import io.github.megadoxs.megabotany.common.advancements.MegaBotanyCriteriaTriggers;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlockEntities;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlocks;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyFlowerBlocks;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyPOITypes;
+import io.github.megadoxs.megabotany.common.block.block_entity.ManaRefinerBlockEntity;
 import io.github.megadoxs.megabotany.common.block.block_entity.SpiritPortalBlockEntity;
 import io.github.megadoxs.megabotany.common.crafting.MegaBotanyRecipes;
 import io.github.megadoxs.megabotany.common.effect.MegaBotanyEffects;
 import io.github.megadoxs.megabotany.common.entity.MegaBotanyEntities;
 import io.github.megadoxs.megabotany.common.item.MegaBotanyCreativeModTabs;
+import io.github.megadoxs.megabotany.common.item.MegaBotanyItemProperties;
 import io.github.megadoxs.megabotany.common.item.MegaBotanyItems;
 import io.github.megadoxs.megabotany.common.item.equipment.armor.orichalcos.OrichalcosHelmetItem;
 import io.github.megadoxs.megabotany.common.item.equipment.armor.photonium.PhotoniumHelmetItem;
@@ -26,8 +29,9 @@ import io.github.megadoxs.megabotany.common.item.equipment.bauble.MasterBandOfMa
 import io.github.megadoxs.megabotany.common.item.relic.*;
 import io.github.megadoxs.megabotany.common.loot.MegaBotanyLootModifiers;
 import io.github.megadoxs.megabotany.common.network.MegaBotanyNetwork;
-import io.github.megadoxs.megabotany.common.util.MegaBotanyItemProperties;
+import io.github.megadoxs.megabotany.common.sound.MegaBotanySounds;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -35,6 +39,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -53,6 +58,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.CustomizeGuiOverlayEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
+import net.minecraftforge.client.event.RegisterShadersEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -68,7 +74,6 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
-import org.slf4j.Logger;
 import vazkii.botania.api.BotaniaForgeCapabilities;
 import vazkii.botania.api.BotaniaForgeClientCapabilities;
 import vazkii.botania.api.block.WandHUD;
@@ -77,11 +82,14 @@ import vazkii.botania.api.item.Relic;
 import vazkii.botania.api.mana.ManaItem;
 import vazkii.botania.api.mana.ManaReceiver;
 import vazkii.botania.common.PlayerAccess;
+import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.helper.ItemNBTHelper;
 import vazkii.botania.common.item.WandOfTheForestItem;
 import vazkii.botania.forge.CapabilityUtil;
 import vazkii.patchouli.api.PatchouliAPI;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.*;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -96,8 +104,6 @@ import static vazkii.botania.common.lib.ResourceLocationHelper.prefix;
 public class MegaBotany {
     // Define mod id in a common place for everything to reference
     public static final String MOD_ID = "megabotany";
-    // Directly reference a slf4j logger
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     public MegaBotany() {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
@@ -114,6 +120,8 @@ public class MegaBotany {
         MegaBotanyPOITypes.register(modEventBus);
 
         MegaBotanyLootModifiers.register(modEventBus);
+
+        MegaBotanySounds.register(modEventBus);
 
         MegaBotanyEffects.register(modEventBus);
         MegaBotanyEntities.register(modEventBus);
@@ -145,6 +153,7 @@ public class MegaBotany {
         bus.addGenericListener(ItemStack.class, this::attachItemCaps);
 
         PatchouliAPI.get().registerMultiblock(BuiltInRegistries.BLOCK.getKey(MegaBotanyBlocks.SPIRIT_PORTAL.get()), SpiritPortalBlockEntity.MULTIBLOCK.get());
+        PatchouliAPI.get().registerMultiblock(BuiltInRegistries.BLOCK.getKey(MegaBotanyBlocks.TWILIGHT_PRISM.get()), ManaRefinerBlockEntity.MULTIBLOCK.get());
 
         // will be removed in 1.21.+ when my PR about AncientWillContainer is merged
         bus.addListener(EventPriority.LOW, (CriticalHitEvent e) -> {
@@ -173,7 +182,7 @@ public class MegaBotany {
     private void attachBeCaps(AttachCapabilitiesEvent<BlockEntity> e) {
         var be = e.getObject();
 
-        if (be.getType() == MegaBotanyFlowerBlocks.MANALINKIUM) {
+        if (be.getType() == MegaBotanyFlowerBlocks.MANALINKIUM || be.getType() == MegaBotanyBlockEntities.TWILIGHT_PRISM.get()) {
             e.addCapability(prefix("mana_receiver"), CapabilityUtil.makeProvider(BotaniaForgeCapabilities.MANA_RECEIVER, (ManaReceiver) be));
         }
 
@@ -231,6 +240,8 @@ public class MegaBotany {
         });
     }
 
+    //TODO should I move all these events to their own file like I do for EntityRenderersEvent
+    //
     // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientModEvents {
@@ -256,11 +267,6 @@ public class MegaBotany {
         }
 
         @SubscribeEvent
-        public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-            MegaBotanyFlowerBlocks.registerBlockEntityRenderer(event);
-        }
-
-        @SubscribeEvent
         public static void registerEntityLayers(EntityRenderersEvent.RegisterLayerDefinitions evt) {
             MegaBotanyLayerDefinition.init(evt::registerLayerDefinition);
         }
@@ -268,6 +274,20 @@ public class MegaBotany {
         @SubscribeEvent
         public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
             ColorHandler.submitItems(event::register);
+        }
+
+        @SubscribeEvent
+        public static void registerShaders(RegisterShadersEvent evt) {
+            MegaBotanyShaders.init((id, vertexFormat, onLoaded) -> {
+                try {
+                    evt.registerShader(
+                            new ShaderInstance(evt.getResourceProvider(), id, vertexFormat),
+                            onLoaded
+                    );
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
         }
     }
 
@@ -313,6 +333,13 @@ public class MegaBotany {
                             .map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1))
                             .collect(Collectors.joining(" "))).withStyle(ChatFormatting.GRAY));
                 }
+            }
+        }
+        @SubscribeEvent
+        public static void onTooltip(ItemTooltipEvent event) {
+            CompoundTag tag = event.getItemStack().getTagElement("BlockEntityTag");
+            if (event.getItemStack().is(BotaniaBlocks.creativePool.asItem()) && tag != null && tag.contains(PurityHolder.TAG_PURITY)) {
+                event.getToolTip().add(Component.translatable("tooltip.megabotany.purity", tag.getFloat(PurityHolder.TAG_PURITY)).withStyle(ChatFormatting.GRAY));
             }
         }
     }

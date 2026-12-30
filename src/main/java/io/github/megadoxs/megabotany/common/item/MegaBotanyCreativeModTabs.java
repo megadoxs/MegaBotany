@@ -1,5 +1,6 @@
 package io.github.megadoxs.megabotany.common.item;
 
+import io.github.megadoxs.megabotany.api.PurityHolder;
 import io.github.megadoxs.megabotany.common.MegaBotany;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlocks;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyFlowerBlocks;
@@ -10,6 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
+import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.item.CustomCreativeTabContents;
 
 public class MegaBotanyCreativeModTabs {
@@ -124,11 +126,23 @@ public class MegaBotanyCreativeModTabs {
                 ((CustomCreativeTabContents) MegaBotanyItems.INFINITE_BREW.get()).addToCreativeTab(MegaBotanyItems.INFINITE_BREW.get(), output);
                 ((CustomCreativeTabContents) MegaBotanyItems.INFINITE_SPLASH_BREW.get()).addToCreativeTab(MegaBotanyItems.INFINITE_SPLASH_BREW.get(), output);
                 ((CustomCreativeTabContents) MegaBotanyItems.INFINITE_LINGERING_BREW.get()).addToCreativeTab(MegaBotanyItems.INFINITE_LINGERING_BREW.get(), output);
+
+                BotaniaItems(output);
             })
             .withSearchBar()
             .build());
 
     public static void register(IEventBus eventBus) {
         CREATIVE_MODE_TABS.register(eventBus);
+    }
+
+    public static void BotaniaItems(CreativeModeTab.Output output) {
+        ItemStack impure = new ItemStack(BotaniaBlocks.creativePool.asItem());
+        impure.getOrCreateTagElement("BlockEntityTag").putFloat(PurityHolder.TAG_PURITY, 0f);
+        output.accept(impure);
+
+        ItemStack pure = new ItemStack(BotaniaBlocks.creativePool.asItem());
+        pure.getOrCreateTagElement("BlockEntityTag").putFloat(PurityHolder.TAG_PURITY, 100f);
+        output.accept(pure);
     }
 }

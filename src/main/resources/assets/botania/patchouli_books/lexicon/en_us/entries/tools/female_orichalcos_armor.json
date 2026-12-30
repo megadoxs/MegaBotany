@@ -2,7 +2,6 @@
   "name": "megabotany.entry.femaleOrichalcosArmor",
   "category": "botania:tools",
   "icon": "megabotany:orichalcos_helmet_female",
-  "priority": true,
   "advancement": "megabotany:obtain_orichalcos_ingot",
   "pages": [
     {

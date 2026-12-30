@@ -10,7 +10,7 @@
     "description": {
       "translate": "advancement.megabotany:photonium_set.desc"
     },
-    "frame": "challenge",
+    "frame": "task",
     "hidden": false,
     "icon": {
       "item": "megabotany:photonium_helmet",

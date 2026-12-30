@@ -1,5 +1,5 @@
 {
-  "credit": "Made with Blockbench",
+  "parent": "block/block",
   "texture_size": [
     64,
     64
@@ -1410,11 +1410,9 @@
       ]
     },
     "gui": {
-      "translation": [
-        0,
-        1.75,
-        0
-      ]
+      "rotation": [30, 225, 0],
+      "translation": [0, 1.5, 0],
+      "scale": [0.7, 0.7, 0.7]
     },
     "head": {
       "translation": [
