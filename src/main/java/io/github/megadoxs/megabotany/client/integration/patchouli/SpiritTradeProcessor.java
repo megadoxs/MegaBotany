@@ -58,7 +58,7 @@ public class SpiritTradeProcessor implements IComponentProcessor {
             case "icon":
                 return IVariable.wrap(isDay ? "megabotany:textures/gui/sun.png" : "megabotany:textures/gui/moon.png");
             case "portal":
-                return IVariable.wrap(isDay ? "megabotany:textures/block/spirit_portal_swirl.png" : "megabotany:textures/block/spirit_portal_swirl_night.png");
+                return IVariable.wrap("megabotany:textures/block/spirit_portal_swirl.png");
             case "tooltip":
                 return IVariable.wrap(isDay ? "This trade can only be done during the day." : "This trade can only be done during the night.");
         }

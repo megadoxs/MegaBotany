@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import io.github.megadoxs.megabotany.api.PurityHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -48,19 +49,10 @@ public abstract class ManaPoolBlockEntityMixin implements PurityHolder {
     @WrapOperation(method = "clientTick", at = @At(value = "INVOKE", target = "Lvazkii/botania/client/fx/WispParticleData;wisp(FFFFF)Lvazkii/botania/client/fx/WispParticleData;"), remap = false)
     private static WispParticleData purityParticles(float size, float r, float g, float b, float maxAgeMul, Operation<WispParticleData> original, Level level, BlockPos worldPosition, BlockState state, ManaPoolBlockEntity self) {
         if (self instanceof PurityHolder purityHandler) {
-            float ratio = Mth.clamp(purityHandler.getPurity() / 100f, 0f, 1f);
-
-            if (ratio < 0.5f) {
-                float t = ratio * 2f;
-                r = Mth.lerp(t, 0x2A / 255f, r);
-                g = Mth.lerp(t, 0x0A / 255f, g);
-                b = Mth.lerp(t, 0x3D / 255f, b);
-            } else {
-                float t = (ratio - 0.5f) * 2f;
-                r = Mth.lerp(t, r, 1f);
-                g = Mth.lerp(t, g, 1f);
-                b = Mth.lerp(t, b, 1f);
-            }
+            int color = purityHandler.getPurityColor();
+            r = FastColor.ARGB32.red(color) / 255F;
+            g = FastColor.ARGB32.green(color) / 255F;
+            b = FastColor.ARGB32.blue(color) / 255F;
         }
 
         return original.call(size, r, g, b, maxAgeMul);

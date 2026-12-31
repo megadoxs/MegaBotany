@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -184,9 +185,9 @@ public class ManaRefinerBlockEntity extends ExposedSimpleInventoryBlockEntity im
             if (self.active) {
                 int color = self.mode == Mode.PURIFY ? 0xFFFFFF : 0x2A0A3D;
 
-                float r = (color >> 16 & 0xFF) / 255F;
-                float g = (color >> 8 & 0xFF) / 255F;
-                float b = (color & 0xFF) / 255F;
+                float r = FastColor.ARGB32.red(color) / 255F;
+                float g = FastColor.ARGB32.green(color) / 255F;
+                float b = FastColor.ARGB32.blue(color) / 255F;
 
                 ParticleHelper.spirals(level, level.getGameTime(), worldPosition, PYLON_LOCATIONS, r, g, b);
                 WispParticleData data = WispParticleData.wisp(0.2f, r, g, b, 2F);

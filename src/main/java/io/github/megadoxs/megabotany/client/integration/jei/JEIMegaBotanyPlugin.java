@@ -45,8 +45,7 @@ public class JEIMegaBotanyPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registry) {
         registry.addRecipeCategories(
-                new DaySpiritTradeRecipeCategory(registry.getJeiHelpers().getGuiHelper()),
-                new NightSpiritTradeRecipeCategory(registry.getJeiHelpers().getGuiHelper())
+                new DaySpiritTradeRecipeCategory(registry.getJeiHelpers().getGuiHelper())
         );
     }
 
@@ -59,7 +58,6 @@ public class JEIMegaBotanyPlugin implements IModPlugin {
     @Override
     public void registerRecipes(@NotNull IRecipeRegistration registry) {
         registry.addRecipes(DaySpiritTradeRecipeCategory.TYPE, sortRecipes(SpiritTradeRecipe.Type.INSTANCE));
-        registry.addRecipes(NightSpiritTradeRecipeCategory.TYPE, sortRecipes(SpiritTradeRecipe.Type.INSTANCE));
     }
 
     private static <T extends Recipe<C>, C extends Container> List<T> sortRecipes(RecipeType<T> type) { //sorts everything by id, for other sorting ways look at JEIBotaniaPlugin
@@ -72,6 +70,5 @@ public class JEIMegaBotanyPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registry) {
         registry.addRecipeCatalyst(new ItemStack(MegaBotanyBlocks.SPIRIT_PORTAL.get()), DaySpiritTradeRecipeCategory.TYPE);
-        registry.addRecipeCatalyst(new ItemStack(MegaBotanyBlocks.SPIRIT_PORTAL.get()), NightSpiritTradeRecipeCategory.TYPE);
     }
 }

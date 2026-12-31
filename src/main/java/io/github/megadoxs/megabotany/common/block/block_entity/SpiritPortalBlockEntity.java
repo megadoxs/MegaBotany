@@ -1,11 +1,12 @@
 package io.github.megadoxs.megabotany.common.block.block_entity;
 
 import com.google.common.base.Suppliers;
+import io.github.megadoxs.megabotany.api.PurityHolder;
 import io.github.megadoxs.megabotany.common.advancements.SpiritPortalTrigger;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlockEntities;
 import io.github.megadoxs.megabotany.common.block.MegaBotanyBlocks;
 import io.github.megadoxs.megabotany.common.crafting.recipe.SpiritTradeRecipe;
-import io.github.megadoxs.megabotany.common.mixin.PylonBlockEntityAccessor;
+import io.github.megadoxs.megabotany.common.helper.ParticleHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -13,6 +14,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.FastColor;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -24,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -52,6 +53,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.StreamSupport;
+
+import static vazkii.botania.common.block.block_entity.mana.ManaPoolBlockEntity.PARTICLE_COLOR;
 
 public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wandable {
     public static final Supplier<IMultiblock> MULTIBLOCK = Suppliers.memoize(() -> {
@@ -246,9 +249,13 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
         double dy = (rnd % 3) + 1;
         double dx = state == AlfheimPortalState.ON_X ? 0 : dh;
         double dz = state == AlfheimPortalState.ON_Z ? 0 : dh;
+        int color = getColor(null);
+        float r = FastColor.ARGB32.red(color) / 255F;
+        float g = FastColor.ARGB32.green(color) / 255F;
+        float b = FastColor.ARGB32.blue(color) / 255F;
 
         float motionMul = 0.2F;
-        WispParticleData data = WispParticleData.wisp((float) (Math.random() * 0.15F + 0.1F), (float) (Math.random() * 0.25F + 0.75F), (float) (Math.random() * 0.25F + 0.5F), (float) (Math.random() * 0.25F + 0.75F));
+        WispParticleData data = WispParticleData.wisp((float) (Math.random() * 0.15F + 0.1F), r, g, b);
         level.addParticle(data, getBlockPos().getX() + dx, getBlockPos().getY() + dy, getBlockPos().getZ() + dz, (float) (Math.random() - 0.5F) * motionMul, (float) (Math.random() - 0.5F) * motionMul, (float) (Math.random() - 0.5F) * motionMul);
     }
 
@@ -428,14 +435,13 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
         }
 
         boolean finishOpening = ticksOpen == 50;
-        List<BlockPos> pylons = locatePylons(finishOpening);
-        for (BlockPos pos : pylons) {
-            BlockEntity tile = level.getBlockEntity(pos);
-            if (tile instanceof PylonBlockEntityAccessor pylon) {
-                pylon.setActivated(true);
-                pylon.setCenterPos(getBlockPos());
-            }
-        }
+        List<BlockPos> pylons = locatePylons(false);
+        int color = getColor(pylons);
+        float r = FastColor.ARGB32.red(color) / 255F;
+        float g = FastColor.ARGB32.green(color) / 255F;
+        float b = FastColor.ARGB32.blue(color) / 255F;
+
+        ParticleHelper.spiralToBlock(level, level.getGameTime(), BlockPos.ZERO, pylons, getBlockPos(), r, g, b);
 
         if (finishOpening) {
             consumeMana(pylons, MANA_COST_OPENING, true);
@@ -454,22 +460,14 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
         int costPer = Math.max(1, totalCost / pylons.size());
         int expectedConsumption = costPer * pylons.size();
 
-        for (BlockPos pos : pylons) {
-            BlockEntity tile = level.getBlockEntity(pos);
-            if (tile instanceof PylonBlockEntityAccessor pylon) {
-                pylon.setActivated(true);
-                pylon.setCenterPos(getBlockPos());
+        for (ManaPoolBlockEntity pool : getPools(pylons)) {
+            if (pool.getCurrentMana() < costPer) {
+                closeNow = closeNow || close;
+                return false;
             }
-
-            tile = level.getBlockEntity(pos.below());
-            if (tile instanceof ManaPoolBlockEntity pool) {
-                if (pool.getCurrentMana() < costPer) {
-                    closeNow = closeNow || close;
-                    return false;
-                } else if (!level.isClientSide) {
-                    consumePools.add(pool);
-                    consumed += costPer;
-                }
+            else if (!level.isClientSide) {
+                consumePools.add(pool);
+                consumed += costPer;
             }
         }
 
@@ -482,5 +480,38 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
         }
 
         return false;
+    }
+
+    public List<ManaPoolBlockEntity> getPools(List<BlockPos> pylons){
+        List<ManaPoolBlockEntity> pools = new ArrayList<>();
+        for (BlockPos pos : pylons) {
+            if (!(level.getBlockState(pos).is(BotaniaBlocks.gaiaPylon)))
+                break;
+
+            if (level.getBlockEntity(pos.below()) instanceof ManaPoolBlockEntity pool) {
+                pools.add(pool);
+            }
+        }
+        return pools;
+    }
+
+    public int getColor(@Nullable List<BlockPos> pylons){
+        if(pylons == null)
+            pylons = locatePylons(false);
+
+        int mana = 0;
+        float weightedPurity = 0;
+        List<ManaPoolBlockEntity> pools = getPools(pylons);
+
+        if(pools.isEmpty())
+            return PARTICLE_COLOR;
+
+        for (ManaPoolBlockEntity pool : pools) {
+            mana += pool.getCurrentMana();
+            if (pool instanceof PurityHolder purityHolder)
+                weightedPurity = weightedPurity + purityHolder.getPurity() * pool.getCurrentMana();
+        }
+
+        return PurityHolder.getPurityColor( mana == 0 ? 0 : weightedPurity / mana);
     }
 }
