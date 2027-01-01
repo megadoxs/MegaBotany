@@ -1,8 +1,8 @@
 {
   "type": "megabotany:spirit_trade",
-  "day_output": [
+  "impure_output": [
     {
-      "item": "megabotany:spirit_fuel"
+      "item": "megabotany:nightmare_fuel"
     }
   ],
   "ingredients": [
@@ -10,9 +10,9 @@
       "item": "minecraft:coal"
     }
   ],
-  "night_output": [
+  "pure_output": [
     {
-      "item": "megabotany:nightmare_fuel"
+      "item": "megabotany:spirit_fuel"
     }
   ]
 }

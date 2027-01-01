@@ -299,6 +299,5 @@
   "megabotany.entry.holy_grail": "Holy Grail",
   "megabotany.page.holy_grail0": "The $(item)Holy Grail$(0) is a legendary relic that nobody seems to rely know what it looks like. Some says that it is in the shape of a cup you could drink from, other says that it doesn't have a physical form and can transform in anything the user could need an infinite drink for.$(p) While it may be infinite, apparently, the more it is used in a day, the more many it consumes to fill back up.",
 
-  "megabotany.jei.spirit_trade_day": "Seraphs Trade",
-  "megabotany.jei.spirit_trade_night": "Wraiths Trade"
+  "megabotany.jei.spirit_trade": "Spirit Trade"
 }

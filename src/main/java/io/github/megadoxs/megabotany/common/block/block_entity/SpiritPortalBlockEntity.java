@@ -108,7 +108,6 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
     public static final int MANA_COST_OPENING = 200000;
     public static final int MIN_REQUIRED_PYLONS = 2;
     private static final String TAG_TICKS_OPEN = "ticksOpen";
-    private static final String TAG_MODE = "mode";
     private static final String TAG_TICKS_SINCE_LAST_ITEM = "ticksSinceLastItem";
     private static final String TAG_STACK_COUNT = "stackCount";
     private static final String TAG_STACK = "portalStack";
@@ -117,17 +116,8 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
     private final List<BlockPos> cachedPylonPositions = new ArrayList<>();
 
     public int ticksOpen = 0;
-    public boolean dayMode;
     private int ticksSinceLastItem = 0;
     private boolean closeNow = false;
-
-    //some of these probably need to be saved in nbt
-    public float spriteAlpha;
-
-    private int fadeTimer = 0;
-    private boolean shouldFade = false;
-    private static final int FADE_DURATION = 120;
-    private boolean hasSwitchedSprite = false;
 
     public SpiritPortalBlockEntity(BlockPos pos, BlockState state) {
         super(MegaBotanyBlockEntities.SPIRIT_PORTAL.get(), pos, state);
@@ -135,7 +125,6 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
 
     public static void commonTick(Level level, BlockPos worldPosition, BlockState blockState, SpiritPortalBlockEntity self) {
         AlfheimPortalState state = blockState.getValue(BotaniaStateProperties.ALFPORTAL_STATE);
-        float time = level.getDayTime() % 24000; //day = 0 && night = 13000
 
         if (state == AlfheimPortalState.OFF) {
             self.ticksOpen = 0;
@@ -144,40 +133,6 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
         AlfheimPortalState newState = self.getValidState(state);
 
         self.ticksOpen++;
-
-        if (self.ticksOpen == 1) {
-            self.dayMode = time >= 13000;
-            self.spriteAlpha = 1;
-        }
-
-        if (self.ticksOpen > 0) {
-            if (time == 12940 || time == 23940) {
-                self.shouldFade = true;
-                self.fadeTimer = 0;
-            } else if (((time < 13000 && !self.dayMode) || (time >= 13000 && self.dayMode)) && !self.shouldFade) {
-                self.dayMode = !self.dayMode;
-            }
-
-            if (self.shouldFade) {
-                float progress = self.fadeTimer / (float) FADE_DURATION;
-                self.spriteAlpha = (float) (0.5 * (1 + Math.cos(progress * Math.PI)));
-
-                self.fadeTimer++;
-
-                if (!self.hasSwitchedSprite && progress >= 0.5f) {
-                    self.hasSwitchedSprite = true;
-                    self.dayMode = !self.dayMode;
-                }
-
-                if (self.fadeTimer >= FADE_DURATION) {
-                    self.shouldFade = false;
-                    self.fadeTimer = 0;
-                    self.hasSwitchedSprite = false;
-                    self.spriteAlpha = 1;
-                }
-            }
-        }
-
         AABB aabb = self.getPortalAABB(state);
 
         if (self.ticksOpen > 60) {
@@ -302,13 +257,15 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
                 }
             }
 
-            if (recipe.get().getOutputs(dayMode).stream().anyMatch(ItemStack::isEmpty)) {
+            float purity = getPurity(pylons);
+
+            if (recipe.get().getOutputs(purity).stream().anyMatch(ItemStack::isEmpty)) {
                 level.setBlockAndUpdate(worldPosition, MegaBotanyBlocks.SPIRIT_PORTAL.get().defaultBlockState());
                 level.explode(null, worldPosition.getX() + .5, worldPosition.getY() + 2.0, worldPosition.getZ() + .5, 3f, Level.ExplosionInteraction.NONE);
                 return;
             }
 
-            for (ItemStack stack : recipe.get().getOutputs(dayMode)) {
+            for (ItemStack stack : recipe.get().getOutputs(purity)) {
                 spawnItem(stack);
             }
         }
@@ -350,15 +307,12 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
     @Override
     public void writePacketNBT(CompoundTag cmp) {
         cmp.putInt(TAG_TICKS_OPEN, ticksOpen);
-        cmp.putBoolean(TAG_MODE, dayMode);
         cmp.putInt(TAG_TICKS_SINCE_LAST_ITEM, ticksSinceLastItem);
     }
 
     @Override
     public void readPacketNBT(CompoundTag cmp) {
         ticksOpen = cmp.getInt(TAG_TICKS_OPEN);
-        dayMode = cmp.getBoolean(TAG_MODE);
-        spriteAlpha = 1;
         ticksSinceLastItem = cmp.getInt(TAG_TICKS_SINCE_LAST_ITEM);
     }
 
@@ -436,12 +390,14 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
 
         boolean finishOpening = ticksOpen == 50;
         List<BlockPos> pylons = locatePylons(false);
-        int color = getColor(pylons);
-        float r = FastColor.ARGB32.red(color) / 255F;
-        float g = FastColor.ARGB32.green(color) / 255F;
-        float b = FastColor.ARGB32.blue(color) / 255F;
+        for(BlockPos blockPos: pylons){
+            int color = getColor(List.of(blockPos));
+            float r = FastColor.ARGB32.red(color) / 255F;
+            float g = FastColor.ARGB32.green(color) / 255F;
+            float b = FastColor.ARGB32.blue(color) / 255F;
 
-        ParticleHelper.spiralToBlock(level, level.getGameTime(), BlockPos.ZERO, pylons, getBlockPos(), r, g, b);
+            ParticleHelper.spiralToBlock(level, level.getGameTime(), BlockPos.ZERO, List.of(blockPos), getBlockPos(), r, g, b);
+        }
 
         if (finishOpening) {
             consumeMana(pylons, MANA_COST_OPENING, true);
@@ -495,16 +451,13 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
         return pools;
     }
 
-    public int getColor(@Nullable List<BlockPos> pylons){
-        if(pylons == null)
-            pylons = locatePylons(false);
-
+    public float getPurity(List<BlockPos> pylons){
         int mana = 0;
         float weightedPurity = 0;
         List<ManaPoolBlockEntity> pools = getPools(pylons);
 
         if(pools.isEmpty())
-            return PARTICLE_COLOR;
+            return -1;
 
         for (ManaPoolBlockEntity pool : pools) {
             mana += pool.getCurrentMana();
@@ -512,6 +465,20 @@ public class SpiritPortalBlockEntity extends BotaniaBlockEntity implements Wanda
                 weightedPurity = weightedPurity + purityHolder.getPurity() * pool.getCurrentMana();
         }
 
-        return PurityHolder.getPurityColor( mana == 0 ? 0 : weightedPurity / mana);
+        if(mana == 0)
+            return -1;
+
+        return weightedPurity / mana;
+    }
+
+    public int getColor(@Nullable List<BlockPos> pylons){
+        if(pylons == null)
+            pylons = locatePylons(false);
+
+        float purity = getPurity(pylons);
+        if(purity == -1)
+            return PARTICLE_COLOR;
+
+        return PurityHolder.getPurityColor(purity);
     }
 }

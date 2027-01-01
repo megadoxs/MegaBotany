@@ -17,12 +17,13 @@ import java.util.stream.Collectors;
 public class SpiritTradeProcessor implements IComponentProcessor {
     private List<SpiritTradeRecipe> recipes;
     private int longestIngredientSize, mostInputs, mostOutputs;
-    private boolean isDay;
+    private IVariable heading;
 
     @Override
     public void setup(Level level, IVariableProvider variables) {
+        heading = variables.get("header");
+
         ImmutableList.Builder<SpiritTradeRecipe> builder = ImmutableList.builder();
-        isDay = variables.get("is_day").asBoolean();
         for (IVariable s : variables.get("recipes").asListOrSingleton()) {
             SpiritTradeRecipe recipe = PatchouliUtils.getRecipe(level, SpiritTradeRecipe.Type.INSTANCE, new ResourceLocation(s.asString()));
             if (recipe != null) {
@@ -41,8 +42,8 @@ public class SpiritTradeProcessor implements IComponentProcessor {
             if (inputs.size() > mostInputs) {
                 mostInputs = inputs.size();
             }
-            if (recipe.getOutputs(isDay).size() > mostOutputs) {
-                mostOutputs = recipe.getOutputs(isDay).size();
+            if (recipe.getOutputs().size() > mostOutputs) {
+                mostOutputs = recipe.getOutputs().size();
             }
         }
     }
@@ -52,15 +53,8 @@ public class SpiritTradeProcessor implements IComponentProcessor {
         if (recipes.isEmpty()) {
             return null;
         }
-        switch (key) {
-            case "heading":
-                return IVariable.from(recipes.get(0).getOutputs(isDay).get(0).getHoverName());
-            case "icon":
-                return IVariable.wrap(isDay ? "megabotany:textures/gui/sun.png" : "megabotany:textures/gui/moon.png");
-            case "portal":
-                return IVariable.wrap("megabotany:textures/block/spirit_portal_swirl.png");
-            case "tooltip":
-                return IVariable.wrap(isDay ? "This trade can only be done during the day." : "This trade can only be done during the night.");
+        if (key.equals("heading")) {
+            return heading;
         }
         if (key.startsWith("input")) {
             int index = Integer.parseInt(key.substring(5)) - 1;
@@ -70,14 +64,12 @@ public class SpiritTradeProcessor implements IComponentProcessor {
                 return null;
             }
         }
-        if (key.startsWith("output")) {
-            int index = Integer.parseInt(key.substring(6)) - 1;
-            if (index < mostOutputs) {
-                return IVariable.wrapList(recipes.stream().map(r -> r.getOutputs(isDay))
-                        .map(l -> index < l.size() ? l.get(index) : ItemStack.EMPTY)
-                        .map(IVariable::from)
-                        .collect(Collectors.toList()));
-            }
+        if (key.startsWith("pure") || key.startsWith("impure")) {
+            int index = Integer.parseInt(key.substring(key.indexOf('e') + 1)) - 1;
+            return IVariable.wrapList(recipes.stream().map(r -> r.getOutputs(key.startsWith("pure") ? 100 : 0))
+                    .map(l -> index < l.size() ? l.get(index) : ItemStack.EMPTY)
+                    .map(IVariable::from)
+                    .collect(Collectors.toList()));
         }
         return null;
     }

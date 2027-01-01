@@ -12,27 +12,9 @@
     },
     {
       "type": "botania:spirit_trade",
-      "text": "megabotany.page.spirit_resources1",
+      "header": "megabotany.page.spirit_resources_header1",
       "recipes": "megabotany:spirit_trade/fuel",
-      "is_day": true
-    },
-    {
-      "type": "botania:spirit_trade",
-      "text": "megabotany.page.spirit_resources2",
-      "recipes": "megabotany:spirit_trade/fuel",
-      "is_day": false
-    },
-    {
-      "type": "botania:spirit_trade",
-      "text": "megabotany.page.spirit_resources3",
-      "recipes": "megabotany:spirit_trade/photonium",
-      "is_day": true
-    },
-    {
-      "type": "botania:spirit_trade",
-      "text": "megabotany.page.spirit_resources4",
-      "recipes": "megabotany:spirit_trade/shadowium",
-      "is_day": false
+      "text": "megabotany.page.spirit_resources1"
     }
   ]
 }

@@ -21,18 +21,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
-//TODO update this to care about mana purity
 public class SpiritTradeRecipe implements Recipe<Container> {
     private final ResourceLocation id;
     private final NonNullList<Ingredient> inputs;
-    private final ImmutableList<ItemStack> dayOutputs;
-    private final ImmutableList<ItemStack> nightOutputs;
+    private final ImmutableList<ItemStack> pureOutputs;
+    private final ImmutableList<ItemStack> impureOutputs;
 
-    public SpiritTradeRecipe(ResourceLocation id, ItemStack[] dayOutputs, ItemStack[] nightOutputs, Ingredient... inputs) {
+    public SpiritTradeRecipe(ResourceLocation id, ItemStack[] pureOutputs, ItemStack[] impureOutputs, Ingredient... inputs) {
         this.id = id;
-        this.dayOutputs = ImmutableList.copyOf(dayOutputs);
-        this.nightOutputs = ImmutableList.copyOf(nightOutputs);
+        this.pureOutputs = ImmutableList.copyOf(pureOutputs);
+        this.impureOutputs = ImmutableList.copyOf(impureOutputs);
         this.inputs = NonNullList.create();
         this.inputs.addAll(Arrays.asList(inputs));
     }
@@ -72,12 +72,12 @@ public class SpiritTradeRecipe implements Recipe<Container> {
         return inputsMissing.isEmpty();
     }
 
-    public List<ItemStack> getOutputs(boolean isDaytime) {
-        if (isDaytime) {
-            return dayOutputs;
-        } else {
-            return nightOutputs;
-        }
+    public List<ItemStack> getOutputs(float purity) {
+        return Math.random() * 100 < purity ? pureOutputs : impureOutputs;
+    }
+
+    public List<ItemStack> getOutputs() {
+        return Stream.concat(pureOutputs.stream(), impureOutputs.stream()).toList();
     }
 
     @Override
@@ -129,28 +129,28 @@ public class SpiritTradeRecipe implements Recipe<Container> {
 
         @Override
         public SpiritTradeRecipe fromJson(ResourceLocation id, JsonObject json) {
-            JsonElement dayOutput = json.get("day_output");
-            JsonElement nightOutput = json.get("night_output");
-            List<ItemStack> dayOutputStacks = new ArrayList<>();
-            List<ItemStack> nightOutputStacks = new ArrayList<>();
-            if (dayOutput.isJsonArray()) {
-                for (JsonElement e : dayOutput.getAsJsonArray()) {
-                    JsonObject o = GsonHelper.convertToJsonObject(e, "day output stack");
-                    dayOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
+            JsonElement pureOutput = json.get("pure_output");
+            JsonElement impureOutput = json.get("impure_output");
+            List<ItemStack> pureOutputStacks = new ArrayList<>();
+            List<ItemStack> impureOutputStacks = new ArrayList<>();
+            if (pureOutput.isJsonArray()) {
+                for (JsonElement e : pureOutput.getAsJsonArray()) {
+                    JsonObject o = GsonHelper.convertToJsonObject(e, "pure output stack");
+                    pureOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
                 }
             } else {
-                JsonObject o = GsonHelper.convertToJsonObject(dayOutput, "day output stack");
-                dayOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
+                JsonObject o = GsonHelper.convertToJsonObject(pureOutput, "pure output stack");
+                pureOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
             }
 
-            if (nightOutput.isJsonArray()) {
-                for (JsonElement e : nightOutput.getAsJsonArray()) {
-                    JsonObject o = GsonHelper.convertToJsonObject(e, "night output stack");
-                    nightOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
+            if (impureOutput.isJsonArray()) {
+                for (JsonElement e : impureOutput.getAsJsonArray()) {
+                    JsonObject o = GsonHelper.convertToJsonObject(e, "impure output stack");
+                    impureOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
                 }
             } else {
-                JsonObject o = GsonHelper.convertToJsonObject(nightOutput, "night output stack");
-                nightOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
+                JsonObject o = GsonHelper.convertToJsonObject(impureOutput, "impure output stack");
+                impureOutputStacks.add(CraftingHelper.getItemStack(o, true, false));
             }
 
             List<Ingredient> inputs = new ArrayList<>();
@@ -161,7 +161,7 @@ public class SpiritTradeRecipe implements Recipe<Container> {
                 }
             }
 
-            return new SpiritTradeRecipe(id, dayOutputStacks.toArray(new ItemStack[0]), nightOutputStacks.toArray(new ItemStack[0]), inputs.toArray(new Ingredient[0]));
+            return new SpiritTradeRecipe(id, pureOutputStacks.toArray(new ItemStack[0]), impureOutputStacks.toArray(new ItemStack[0]), inputs.toArray(new Ingredient[0]));
         }
 
         @Override
@@ -170,15 +170,15 @@ public class SpiritTradeRecipe implements Recipe<Container> {
             for (int i = 0; i < inputs.length; i++) {
                 inputs[i] = Ingredient.fromNetwork(buf);
             }
-            ItemStack[] dayOutputs = new ItemStack[buf.readVarInt()];
-            for (int i = 0; i < dayOutputs.length; i++) {
-                dayOutputs[i] = buf.readItem();
+            ItemStack[] pureOutputs = new ItemStack[buf.readVarInt()];
+            for (int i = 0; i < pureOutputs.length; i++) {
+                pureOutputs[i] = buf.readItem();
             }
-            ItemStack[] nightOutputs = new ItemStack[buf.readVarInt()];
-            for (int i = 0; i < nightOutputs.length; i++) {
-                nightOutputs[i] = buf.readItem();
+            ItemStack[] impureOutputs = new ItemStack[buf.readVarInt()];
+            for (int i = 0; i < impureOutputs.length; i++) {
+                impureOutputs[i] = buf.readItem();
             }
-            return new SpiritTradeRecipe(id, dayOutputs, nightOutputs, inputs);
+            return new SpiritTradeRecipe(id, pureOutputs, impureOutputs, inputs);
         }
 
         @Override
@@ -187,12 +187,12 @@ public class SpiritTradeRecipe implements Recipe<Container> {
             for (Ingredient input : recipe.getIngredients()) {
                 input.toNetwork(buf);
             }
-            buf.writeVarInt(recipe.dayOutputs.size());
-            for (ItemStack output : recipe.dayOutputs) {
+            buf.writeVarInt(recipe.pureOutputs.size());
+            for (ItemStack output : recipe.pureOutputs) {
                 buf.writeItem(output);
             }
-            buf.writeVarInt(recipe.nightOutputs.size());
-            for (ItemStack output : recipe.nightOutputs) {
+            buf.writeVarInt(recipe.impureOutputs.size());
+            for (ItemStack output : recipe.impureOutputs) {
                 buf.writeItem(output);
             }
         }

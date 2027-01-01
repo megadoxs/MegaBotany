@@ -49,7 +49,7 @@ public class SpiritPortalBlockEntityRenderer implements BlockEntityRenderer<Spir
         } else {
             ms.translate(-1, 1, 0.3125);
         }
-        renderIcon(ms, buffers, sprite, 0, 0, 3, 3, r, g, b, alpha * portal.spriteAlpha, overlay);
+        renderIcon(ms, buffers, sprite, 0, 0, 3, 3, r, g, b, alpha, overlay);
         ms.popPose();
 
         ms.pushPose();
@@ -60,7 +60,7 @@ public class SpiritPortalBlockEntityRenderer implements BlockEntityRenderer<Spir
             ms.translate(2, 1, 0.6875);
         }
         ms.mulPose(VecHelper.rotateY(180));
-        renderIcon(ms, buffers, sprite, 0, 0, 3, 3, r, g, b, alpha * portal.spriteAlpha, overlay);
+        renderIcon(ms, buffers, sprite, 0, 0, 3, 3, r, g, b, alpha, overlay);
         ms.popPose();
     }
 

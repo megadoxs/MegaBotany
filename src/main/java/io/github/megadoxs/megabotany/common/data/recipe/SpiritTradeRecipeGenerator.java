@@ -29,8 +29,6 @@ public class SpiritTradeRecipeGenerator extends BotaniaRecipeProvider {
     @Override
     protected void buildRecipes(Consumer<net.minecraft.data.recipes.FinishedRecipe> consumer) {
         consumer.accept(new FinishedRecipe(id("fuel"), new ItemStack(MegaBotanyItems.SPIRIT_FUEL.get()), new ItemStack(MegaBotanyItems.NIGHTMARE_FUEL.get()), Ingredient.of(Items.COAL)));
-        consumer.accept(new FinishedRecipe(id("photonium"), new ItemStack(MegaBotanyItems.PHOTONIUM_INGOT.get()), ItemStack.EMPTY, Ingredient.of(BotaniaItems.gaiaIngot), Ingredient.of(MegaBotanyItems.SPIRIT_FUEL.get())));
-        consumer.accept(new FinishedRecipe(id("shadowium"), ItemStack.EMPTY, new ItemStack(MegaBotanyItems.SHADOWIUM_INGOT.get()), Ingredient.of(BotaniaItems.gaiaIngot), Ingredient.of(MegaBotanyItems.NIGHTMARE_FUEL.get())));
     }
 
     @Override
@@ -45,18 +43,18 @@ public class SpiritTradeRecipeGenerator extends BotaniaRecipeProvider {
     protected static class FinishedRecipe implements net.minecraft.data.recipes.FinishedRecipe {
         private final ResourceLocation id;
         private final List<Ingredient> inputs;
-        private final List<ItemStack> dayOutputs;
-        private final List<ItemStack> nightOutputs;
+        private final List<ItemStack> pureOutputs;
+        private final List<ItemStack> impureOutputs;
 
         public FinishedRecipe(ResourceLocation id, ItemStack dayOutput, ItemStack nightOutput, Ingredient... inputs) {
             this(id, Arrays.asList(inputs), Collections.singletonList(dayOutput), Collections.singletonList(nightOutput));
         }
 
-        protected FinishedRecipe(ResourceLocation id, List<Ingredient> inputs, List<ItemStack> dayOutputs, List<ItemStack> nightOutputs) {
+        protected FinishedRecipe(ResourceLocation id, List<Ingredient> inputs, List<ItemStack> pureOutputs, List<ItemStack> impureOutputs) {
             this.id = id;
             this.inputs = inputs;
-            this.dayOutputs = dayOutputs;
-            this.nightOutputs = nightOutputs;
+            this.pureOutputs = pureOutputs;
+            this.impureOutputs = impureOutputs;
         }
 
         @Override
@@ -67,18 +65,18 @@ public class SpiritTradeRecipeGenerator extends BotaniaRecipeProvider {
             }
 
             JsonArray dayOutputs = new JsonArray();
-            for (ItemStack s : this.dayOutputs) {
+            for (ItemStack s : this.pureOutputs) {
                 dayOutputs.add(ItemNBTHelper.serializeStack(s));
             }
 
             JsonArray nightOutputs = new JsonArray();
-            for (ItemStack s : this.nightOutputs) {
+            for (ItemStack s : this.impureOutputs) {
                 nightOutputs.add(ItemNBTHelper.serializeStack(s));
             }
 
             json.add("ingredients", in);
-            json.add("day_output", dayOutputs);
-            json.add("night_output", nightOutputs);
+            json.add("pure_output", dayOutputs);
+            json.add("impure_output", nightOutputs);
         }
 
         @Override
